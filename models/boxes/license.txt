@@ -1,0 +1,8 @@
+Model Information:
+* title:	Boxes
+* source:	https://sketchfab.com/3d-models/boxes-7e62c0db176e42438f44e3eacfbf6ddd
+* author:	SketchyBot (https://sketchfab.com/SketchyB0t_3D_Fabrication)
+
+Model License:
+* license type:	SKETCHFAB Standard (https://sketchfab.com/licenses)
+* requirements:	Under basic restrictions, use worldwide, on all types of media, commercially or not, and in all types of derivative works
