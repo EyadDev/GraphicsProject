@@ -15,6 +15,41 @@ export function CreateObjectFromGLTF(scene, path, position = new THREE.Vector3(0
     });
 }
 
+export function CreatePlane(material, width = 10, height = 10, widthSegments = 10, heightSegments = 10, position = new THREE.Vector3(0, 0, 0), rotation = new THREE.Euler(0, 0, 0)){
+    const geometry = new THREE.PlaneGeometry(width, height, widthSegments, heightSegments);
+    const plane = new THREE.Mesh(geometry, material);
+    plane.position.copy(position);
+    plane.rotation.copy(rotation);
+
+    return plane;
+}
+
+export function CreateCuboid(material, width = 1, height = 1, depth = 1, position = new THREE.Vector3(0, 0, 0), rotation = new THREE.Euler(0, 0, 0)){
+    const geometry = new THREE.BoxGeometry(width, height, depth);
+    const cuboid = new THREE.Mesh(geometry, material);
+    cuboid.position.copy(position);
+    cuboid.rotation.copy(rotation);
+
+    return cuboid;
+}
+
+export function CreateSphere(material, radius = 1, widthSegments = 10, heightSegments = 10, position = new THREE.Vector3(0, 0, 0)){
+    const geometry = new THREE.SphereGeometry(radius, widthSegments, heightSegments);
+    const sphere = new THREE.Mesh(geometry, material);
+    sphere.position.copy(position);
+
+    return sphere;
+}
+
+export function CreateCylinder(material, radiusTop = 1, radiusBottom = 1, height = 1, radialSegments = 8, position = new THREE.Vector3(0, 0, 0), rotation = new THREE.Euler(0, 0, 0)){
+    const geometry = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, radialSegments);
+    const cylinder = new THREE.Mesh(geometry, material);
+    cylinder.position.copy(position);
+    cylinder.rotation.copy(rotation);
+
+    return cylinder;
+}
+
 export function CreateAmbientLight(scene, color = 0xffffff, intensity = 1){
     const ambientLight = new THREE.AmbientLight(color, intensity);
     scene.add(ambientLight);
