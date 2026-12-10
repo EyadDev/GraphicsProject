@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 import { CreateWaterMaterial, CreateDepthTexture } from './shaders/water/water.js';
-import { CreateAmbientLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere } from './SceneAdder.js';
+import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere } from './SceneAdder.js';
 import { UpdateMovement, InitializeControls } from './ControlsManager.js'
 
 const scene = InitializeScene();
@@ -50,6 +50,8 @@ function animate() {
     renderer.setRenderTarget(null);
     renderer.clear();       
     renderer.render(scene, camera);
+
+    water_mat.uniforms.uTime.value += delta;
 }
 
 const pixelRatio = renderer.getPixelRatio();
@@ -61,15 +63,20 @@ const depthTarget = new THREE.WebGLRenderTarget(size.x, size.y, {
     depthTexture,
 });
 
-const water_mat = CreateWaterMaterial(depthTarget, camera);
-const water = CreatePlane(water_mat, 50, 50, 50, 50, new THREE.Vector3(0, 0, 0), new THREE.Euler(Math.PI/2, 0, 0));
-scene.add(water);
+const sun = new THREE.DirectionalLight(0xffffff, 5);
+sun.position.set(-5, 5, -10);
+scene.add(sun);
 
 scene.add(CreateCuboid(new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0)));
 scene.add(CreateCylinder(new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1)));
 scene.add(CreateSphere(new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15)));
 
-CreateAmbientLight(scene);
+const water_mat = CreateWaterMaterial(depthTarget, camera, sun);
+const water = CreatePlane(water_mat, 1000, 1000, 1024, 1024, new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0));
+water.geometry.rotateX(-Math.PI / 2);
+scene.add(water);
+
+CreateAmbientLight(scene, 0xffffff, 1);
 SetSkyBox(scene, 'models/skybox/')
 
 renderer.setAnimationLoop(animate);
