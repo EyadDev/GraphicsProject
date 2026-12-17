@@ -1,29 +1,27 @@
 import * as THREE from 'three';
-import { CreateAmbientLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox } from './SceneAdder.js';
+
+import { CreateWaterMaterial, CreateDepthTexture } from './shaders/water/water.js';
+import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere} from './SceneAdder.js';
+import { CreateTerrain } from './TerrainGen.js';
 import { UpdateMovement, InitializeControls } from './ControlsManager.js'
 
 const scene = InitializeScene();
-const camera = InitializeCamera(90, window.innerWidth / window.innerHeight, 0.1, 1000, new THREE.Vector3(0, 0, 3));
+const camera = InitializeCamera(90, window.innerWidth / window.innerHeight, 0.1, 2000, new THREE.Vector3(0, 0, 3));
 const renderer = InitializeRenderer(true, window.innerWidth, window.innerHeight);
-
 const controls = InitializeControls(camera, renderer);
 const clock = new THREE.Clock();
 
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const pr = renderer.getPixelRatio();
+    depthTarget.setSize(window.innerWidth * pr, window.innerHeight * pr);
 });
 
 function InitializeScene(){
-    const newScene = new THREE.Scene();
-
-    CreateObjectFromGLTF(newScene, 'models/boxes/scene.gltf');
-    CreateAmbientLight(newScene);
-    CreatePointLight(newScene, 0xffffff, 30, 100, 2, new THREE.Vector3(3, 4, 3));
-    SetSkyBox(newScene, 'models/skybox/')
-
-    return newScene;
+    return new THREE.Scene();
 }
 
 function InitializeCamera(fov = 90, aspect = 16/9, near = 0.1, far = 1000, position = new THREE.Vector3(0, 0, 0), rotation = new THREE.Euler(0, 0, 0)){
@@ -44,7 +42,44 @@ function animate() {
     const delta = clock.getDelta();
     UpdateMovement(camera, controls, delta);
 
+    water.visible = false;
+    renderer.setRenderTarget(depthTarget);
+    renderer.clear();       
     renderer.render(scene, camera);
+
+    water.visible = true;
+    renderer.setRenderTarget(null);
+    renderer.clear();       
+    renderer.render(scene, camera);
+
+    water_mat.uniforms.uTime.value += delta;
 }
+
+const pixelRatio = renderer.getPixelRatio();
+const size = renderer.getSize(new THREE.Vector2()).multiplyScalar(pixelRatio);
+
+const depthTexture = CreateDepthTexture(size);
+const depthTarget = new THREE.WebGLRenderTarget(size.x, size.y, {
+    depthBuffer: true,
+    depthTexture,
+});
+
+const sun = CreateDirectionalLight(scene, 0xffffff, 5, new THREE.Vector3(-5, 5, -10));
+
+CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0));
+CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
+CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
+
+const worldSize = 2048;
+
+const water_mat = CreateWaterMaterial(depthTarget, camera, sun);
+const water = CreatePlane(scene, water_mat, worldSize, worldSize, worldSize, worldSize, new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0));
+water.geometry.rotateX(-Math.PI / 2);
+
+CreateTerrain(scene, Date.now(), worldSize, worldSize, 512);
+
+CreateAmbientLight(scene, 0xffffff, 1);
+SetSkyBox(scene, 'models/skybox/')
+
 renderer.setAnimationLoop(animate);
 
