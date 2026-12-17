@@ -1,5 +1,3 @@
-// Water shader was created using this guide: https://gameidea.org/2026/02/01/creating-a-stylized-3d-water-shader/
-
 uniform sampler2D uDepthTexture; // Texture that maps to the the depth values of the pixels, with the closest being black and furthest being white
 uniform sampler2D uScreenTexture; // Rendering with all objects except the water
 uniform mat4 uProjectionMatrixInverse; // Inverse Projection matrix
@@ -12,6 +10,7 @@ uniform float uMaxDepth; // Max depth of the water
 uniform vec3 uUnderwaterFogColor; // Color of the water fog 
 uniform float uFadeStartDepth; // Depth at which fog fade starts
 uniform float uWaterLevel; // Level of the water surface
+uniform float uFoamDepth;
 
 uniform float uSeaHeight;
 uniform float uSeaChoppy;
@@ -104,6 +103,11 @@ void main() {
     // linear depth of what's behind the water
     float bg_linear_depth = get_linear_depth(uDepthTexture, screenUV, uProjectionMatrixInverse);
     float waterThickness = max(0.0, bg_linear_depth - water_linear_depth);
+
+    if(waterThickness < uFoamDepth){
+        gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);
+        return;
+    }
 
     // Calculating the color of the pixel
     vec3 screenColor = texture(uScreenTexture, screenUV).rgb; // The true color of the pixel behind the water
