@@ -1,7 +1,7 @@
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js'
 
 const moveState = { forward: false, backward: false, left: false, right: false, up: false, down: false };
-const moveSpeed = 5.0;
+const moveSpeed = 100.0;
     
 window.addEventListener('keydown', (e) => {
     switch (e.code) {
