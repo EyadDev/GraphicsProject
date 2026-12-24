@@ -12,7 +12,9 @@ export function CreateObjectFromGLTF(scene, path, position = new THREE.Vector3(0
         scene.add(obj);
 
         return obj;
-    }, undefined, (error) => {
+    }, (progress) => {
+        console.log(`${(progress.loaded / progress.total) * 100}% loaded`);
+    }, (error) => {
         console.error('An error happened while loading the model:', error);
     });
 }

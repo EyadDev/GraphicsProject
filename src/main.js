@@ -78,6 +78,7 @@ const sun = CreateDirectionalLight(scene, 0xffffff, 5, new THREE.Vector3(-5, 5, 
 CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0));
 CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
 CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
+CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 10, 0), new THREE.Vector3(0,0,0), new THREE.Vector3(3, 3, 3));
 
 const worldSize = 2048;
 
