@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+import Stats from 'three/addons/libs/stats.module.js';
 import { CreateWaterMaterial, CreateDepthTexture } from './shaders/water/water.js';
 import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere} from './SceneAdder.js';
 import { CreateTerrain } from './TerrainGen.js';
@@ -32,13 +33,15 @@ function InitializeCamera(fov = 90, aspect = 16/9, near = 0.1, far = 1000, posit
 }
 
 function InitializeRenderer(antialias = true, width = 1280, height = 720){
-    const renderer = new THREE.WebGLRenderer({ antialias });
+    const renderer = new THREE.WebGLRenderer({ antialias, powerPreference: "high-performance" });
     renderer.setSize(width, height);
     document.body.appendChild(renderer.domElement);
     return renderer;
 }
 
 function animate() {
+    stats.begin()
+
     const delta = clock.getDelta();
     UpdateMovement(camera, controls, delta);
 
@@ -52,8 +55,14 @@ function animate() {
     renderer.clear();       
     renderer.render(scene, camera);
 
+    stats.end()
+
     water_mat.uniforms.uTime.value += delta;
 }
+
+const stats = new Stats();
+stats.showPanel(0);
+document.body.appendChild(stats.domElement);
 
 const pixelRatio = renderer.getPixelRatio();
 const size = renderer.getSize(new THREE.Vector2()).multiplyScalar(pixelRatio);
