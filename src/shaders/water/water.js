@@ -23,18 +23,18 @@ export function CreateWaterMaterial(depthTarget, camera, sun){
             uWaterLevel: {value: 0.0},
             uFoamDepth: {value: 0.3},
 
-            uSeaHeight : {value: 2.5},
+            uSeaHeight : {value: 3},
             uSeaChoppy : {value: 4.0},
             uSeaSpeed : {value: 2},
             uSeaFreq : {value: 0.04},
 
-            uIterGeometry: {value: 3},
+            uIterGeometry: {value: 5},
             uIterFragment: {value: 3},
             uOctaveM: { value: new THREE.Matrix2(1.6, 1.2, -1.2, 1.6)},
 
             uSunDirection: { value: sun.position },
             uSunColor: { value: sun.color },
-            uSkyColor: { value: new THREE.Color(0.5, 0.7, 0.9) },
+            uSkyColor: { value: new THREE.Color(0.42, 0.57, 0.95) },
         },
     });
 
