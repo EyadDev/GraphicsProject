@@ -36,15 +36,16 @@ export function CreateTerrain(scene, seed, width, length, Height){
         let elevation = 0;
 
         const t = Math.min(1, Math.max(0,(sampleContinent - ocean_threshold) / (land_threshold - ocean_threshold)));
-        const oceanFlattening = 3;
-        const blend = Math.pow(t, oceanFlattening);
+        const blend = t * t * (3 - 2 * t);
+
+        const landHeight = sampleHeight * sampleErosion * Height + 3;
 
         if(sampleContinent > land_threshold)
-            elevation = sampleHeight * sampleErosion * Height
+            elevation = landHeight
         else if(sampleContinent < ocean_threshold)
-            elevation = -3
+            elevation = -30
         else
-            elevation = -3 + blend * (sampleHeight * sampleErosion * Height + 3);
+            elevation = -30 + blend * (landHeight + 30);
 
         const z = elevation;
         pos.setZ(i, z);
@@ -72,9 +73,9 @@ export function CreateTerrain(scene, seed, width, length, Height){
                 color.set(0xe3d84e); // sand
             }
             else
-                if(temp - elevation < -0.7)
+                if(temp < -0.33)
                     color.set(0xddecfc); // snow
-                else if(temp - elevation > 0.2)
+                else if(temp > 0.33)
                     color.set(0xe3d84e); // sand
                 else
                     color.set(0x2baa11); // Grass
