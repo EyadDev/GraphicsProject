@@ -6,6 +6,7 @@ import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObj
 import { CreateTerrain } from './TerrainGen.js';
 import {UpdateMovement, InitializeControls, UpdateMovementCamera} from './ControlsManager.js'
 import { initializeChunkLoader, LoadChunks, BuildNextChunk } from './ChunkLoader.js';
+import { CreateClouds, UpdateClouds } from './CloudGen.js';
 import { LoadTreeModels } from './TreeGen.js';
 
 await LoadTreeModels();
@@ -13,6 +14,7 @@ const scene = InitializeScene();
 const camera = InitializeCamera(90, window.innerWidth / window.innerHeight, 0.1, 30 * 64, new THREE.Vector3(0, 0, 3));
 const renderer = InitializeRenderer(true, window.innerWidth, window.innerHeight);
 const controls = InitializeControls(camera, renderer);
+const clouds = CreateClouds(scene);
 const clock = new THREE.Clock();
 
 const ThirdPersonCamera = false;
@@ -30,17 +32,17 @@ const depthTarget = new THREE.WebGLRenderTarget(size.x, size.y, {
     depthTexture,
 });
 
-
-
 const sun = CreateDirectionalLight(scene, 0xffffff, 5, new THREE.Vector3(-5, 5, -10));
 
 CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0));
 CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
 CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
 const plane = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 10, 0), new THREE.Vector3(0,0,0), new THREE.Vector3(3, 3, 3));
+
+let camera_offset;
 if (ThirdPersonCamera)
 {
-    const camera_offset = InitializeThirdPersonCamera(camera, plane);
+    camera_offset = InitializeThirdPersonCamera(camera, plane);
 }
 
 const radius = 16;
@@ -61,7 +63,6 @@ SetSkyBox(scene, 'models/skybox/')
 renderer.setAnimationLoop(animate);
 
 // --- functions declaration ---
-
 
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -100,6 +101,8 @@ function animate() {
         UpdateMovement(plane, camera, controls, delta, camera_offset);
     }
 
+    UpdateClouds(clouds, delta, camera.position);
+
     water.visible = false;
     renderer.setRenderTarget(depthTarget);
     renderer.clear();       
@@ -136,4 +139,3 @@ function InitializeThirdPersonCamera(camera, plane) {
         z: camera_offset.z,
     };
 }
-
