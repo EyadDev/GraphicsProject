@@ -6,7 +6,7 @@ export function GenerateNoiseMap(seed, mapWidth, mapHeight, scale, octaves, pers
     const perlin = new ImprovedNoise();
     const noiseMap = Array.from({ length: mapHeight }, () => Array(mapWidth).fill(0.0));
 
-    if(scale <- 0)
+    if(scale <= 0)
         scale = 0.0001;
 
     const offsetX = Math.sin(seed * 12.9898) * 10000 + x;
