@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 import { GenerateNoiseMap } from './PerlinNoiseGen';
 import { CreatePlane } from './SceneAdder';
+import { PopulateTreesOnChunk } from './TreeGen.js';
 
 export function CreateTerrain(scene, seed, width, length, Height, row, col){
     const terrain = CreatePlane(
@@ -55,6 +56,7 @@ export function CreateTerrain(scene, seed, width, length, Height, row, col){
     const normalMatrix = new THREE.Matrix3().getNormalMatrix(terrain.matrixWorld);
     const worldUp = new THREE.Vector3(0, 1, 0);
 
+    const treePositions = { grass: [], sand: [], snow: [] };
     for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
         const y = pos.getY(i);  
@@ -67,17 +69,37 @@ export function CreateTerrain(scene, seed, width, length, Height, row, col){
             .applyMatrix3(normalMatrix)
             .normalize();
 
-        if(normal.dot(worldUp) > 0.7){
-            if (elevation < 0.018){
+        if (normal.dot(worldUp) > 0.7) {
+            if (elevation < 0.018) {
                 color.set(0xe3d84e); // sand
+                if (elevation > 0.008 && Math.random() < 0.008) {
+                    treePositions.sand.push({
+                        x: x + row,
+                        y: pos.getZ(i),
+                        z: -y + col
+                    });
+                }
+            } else if (temp < -0.13) {
+                color.set(0xddecfc); // snow
+                if (Math.random() < 0.01) {
+                    treePositions.snow.push({
+                        x: x + row,
+                        y: pos.getZ(i),
+                        z: -y + col
+                    });
+                }
+            } else if (temp > 0.13) {
+                color.set(0xe3d84e); // sand
+            } else {
+                color.set(0x2baa11); // Grass
+                if (Math.random() < 0.015) {
+                    treePositions.grass.push({
+                        x: x + row,
+                        y: pos.getZ(i),
+                        z: -y + col
+                    });
+                }
             }
-            else
-                if(temp < -0.13)
-                    color.set(0xddecfc); // snow
-                else if(temp > 0.13)
-                    color.set(0xe3d84e); // sand
-                else
-                    color.set(0x2baa11); // Grass
         }
         else{
             color.set(0x4e5b6a); // Mountain
@@ -89,6 +111,12 @@ export function CreateTerrain(scene, seed, width, length, Height, row, col){
     pos.needsUpdate = true;
     terrain.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     
+    const trees = PopulateTreesOnChunk(treePositions);
+    if (trees) {
+        scene.add(trees);
+        terrain.userData.trees = trees;
+    }
+
     return terrain;
 }
 

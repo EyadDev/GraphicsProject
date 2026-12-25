@@ -6,7 +6,9 @@ import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObj
 import { CreateTerrain } from './TerrainGen.js';
 import {UpdateMovement, InitializeControls, UpdateMovementCamera} from './ControlsManager.js'
 import { initializeChunkLoader, LoadChunks, BuildNextChunk } from './ChunkLoader.js';
+import { LoadTreeModels } from './TreeGen.js';
 
+await LoadTreeModels();
 const scene = InitializeScene();
 const camera = InitializeCamera(90, window.innerWidth / window.innerHeight, 0.1, 30 * 64, new THREE.Vector3(0, 0, 3));
 const renderer = InitializeRenderer(true, window.innerWidth, window.innerHeight);
