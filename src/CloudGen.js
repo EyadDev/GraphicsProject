@@ -40,12 +40,12 @@ function makeCloud() {
     return new THREE.Mesh(merged, cloudMat);
 }
 
-export function CreateClouds(scene, count = 60, areaSize = 2000, minHeight = 650, maxHeight = 950) {
+export function CreateClouds(scene, count = 70, areaSize = 2000, minHeight = 250, maxHeight = 500) {
     const clouds = [];
 
     for (let i = 0; i < count; i++) {
         const cloud = makeCloud();
-        const scale = getRandomInRange(8, 16);
+        const scale = getRandomInRange(8, 32);
 
         cloud.position.set(
             (Math.random() - 0.5) * areaSize,

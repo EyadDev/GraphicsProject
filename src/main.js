@@ -38,8 +38,12 @@ const sun = CreateDirectionalLight(scene, 0xffffff, 5, new THREE.Vector3(-5, 5, 
 CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0));
 CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
 CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
-const plane = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 300, 0), new THREE.Vector3(0,0,0), new THREE.Vector3(3, 3, 3));
-const propeller = plane.getObjectByName('PropPlane_Propeller');
+
+const plane = new THREE.Group();
+const plane_mesh = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 0, 0), new THREE.Euler(0,0,0), new THREE.Vector3(3, 3, 3));
+scene.add(plane);
+plane.add(plane_mesh)
+const propeller = plane_mesh.getObjectByName('PropPlane_Propeller');
 
 let camera_offset;
 if (ThirdPersonCamera)
@@ -100,7 +104,7 @@ function animate() {
     if (!ThirdPersonCamera) {
         UpdateMovementCamera(camera, controls, delta);
     } else {
-        UpdateMovement(plane, camera, controls, delta, camera_offset);
+        UpdateMovement(plane, camera, controls, delta, camera_offset, plane_mesh);
     }
 
     UpdateClouds(clouds, delta, camera.position);
