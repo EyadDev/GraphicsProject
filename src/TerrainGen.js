@@ -13,6 +13,9 @@ export function CreateTerrain(scene, seed, width, length, Height, row, col){
     new THREE.Euler(-Math.PI / 2, 0, 0)
     );
 
+    terrain.castShadow = true;
+    terrain.receiveShadow = true;
+
     const pos = terrain.geometry.attributes.position;
 
     const noise_height = HeightMap(seed, width + 1, length + 1, row, -col);

@@ -16,6 +16,10 @@ export async function CreateObjectFromGLTF(scene, path, position = new THREE.Vec
 
         obj.traverse((child) => {
             console.log(child.name, child.type);
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
         });
 
         const box = new THREE.Box3().setFromObject(obj);
@@ -104,12 +108,47 @@ export function CreateDirectionalLight(scene, color = 0xffffff, intensity = 1, p
     return dirLight;
 }
 
-export function SetSkyBox(scene, path){
+export function SetSkyBox(scene, path, onLoad) {
     const loader = new RGBELoader();
+    loader.setDataType(THREE.FloatType);
     loader.load(path, (texture) => {
         texture.mapping = THREE.EquirectangularReflectionMapping;
         scene.background = texture;
-
         scene.environment = texture;
-    }, onload => {}, onerror => {});
+
+        const sunDir = getSunDirectionFromHDR(texture);
+        if (onLoad) onLoad(sunDir);
+    });
+}
+
+function getSunDirectionFromHDR(texture) {
+    const { data, width, height } = texture.image; // Float32Array RGBA
+    let maxLum = -1;
+    let bestX = 0;
+    let bestY = 0;
+
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const i = (y * width + x) * 4;
+            const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            if (lum > maxLum) {
+                maxLum = lum;
+                bestX = x;
+                bestY = y;
+            }
+        }
+    }
+
+    // Invert Three.js equirectUv(): row 0 is the top of the HDR (v = 1)
+    const u = (bestX + 0.5) / width;
+    const v = 1.0 - (bestY + 0.5) / height;
+
+    const phi = (u - 0.5) * Math.PI * 2;
+    const theta = (v - 0.5) * Math.PI;
+
+    return new THREE.Vector3(
+        Math.cos(theta) * Math.cos(phi),
+        Math.sin(theta),
+        Math.cos(theta) * Math.sin(phi)
+    ).normalize();
 }

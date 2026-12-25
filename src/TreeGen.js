@@ -127,6 +127,8 @@ export function PopulateTreesOnChunk(positionsByBiome) {
 
             for (const part of variants[v]) {
                 const instanced = new THREE.InstancedMesh(part.geometry, part.material, matrices.length);
+                instanced.castShadow = true;
+                instanced.receiveShadow = true;
                 for (let i = 0; i < matrices.length; i++) {
                     instanced.setMatrixAt(i, matrices[i]);
                 }

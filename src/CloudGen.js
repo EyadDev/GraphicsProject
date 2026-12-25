@@ -47,6 +47,9 @@ export function CreateClouds(scene, count = 60, areaSize = 2000, minHeight = 650
         const cloud = makeCloud();
         const scale = getRandomInRange(8, 16);
 
+        cloud.receiveShadow = true;
+        cloud.castShadow = true;
+
         cloud.position.set(
             (Math.random() - 0.5) * areaSize,
             getRandomInRange(minHeight, maxHeight),
