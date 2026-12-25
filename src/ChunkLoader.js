@@ -5,20 +5,23 @@ import { CreateTerrain } from './TerrainGen';
 const CHUNK_WIDTH = 64;
 const CHUNK_LENGTH = 64;
 
-const WORLD_CHUNK_WIDTH = 1000;
-const WORLD_CHUNK_LENGTH = 1000;
+const WORLD_CHUNK_WIDTH = 10000;
+const WORLD_CHUNK_LENGTH = 10000;
 
 const loaded_chunks = [];
 let chunk_grid = [];
 let radius = 0;
 const queue = [];
 
-export function initializeChunkLoader(rad){
+let SEED = 42;
+
+export function initializeChunkLoader(rad, seed){
     chunk_grid = Array.from({ length: WORLD_CHUNK_LENGTH }, () => Array(WORLD_CHUNK_WIDTH).fill(0));
     radius = rad;
+    SEED = seed;
 }
 
-export function LoadChunks(scene, cameraX, cameraZ){
+export function LoadChunks(cameraX, cameraZ){
     const centerX =  Math.floor(cameraX / CHUNK_WIDTH + WORLD_CHUNK_WIDTH / 2);
     const centerZ =  Math.floor(cameraZ / CHUNK_LENGTH + WORLD_CHUNK_LENGTH / 2);
 
@@ -48,7 +51,7 @@ export function BuildNextChunk(scene){
 
     const { x, z } = next;
     chunk_grid[x][z] = CreateTerrain(
-        scene, 42, CHUNK_WIDTH, CHUNK_LENGTH, 512,
+        scene, SEED, CHUNK_WIDTH, CHUNK_LENGTH, 512,
         (x - WORLD_CHUNK_WIDTH / 2) * CHUNK_WIDTH,
         (z - WORLD_CHUNK_LENGTH / 2) * CHUNK_LENGTH
     );
