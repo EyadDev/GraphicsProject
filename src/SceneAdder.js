@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 const loader = new GLTFLoader();
 
@@ -12,12 +13,25 @@ export async function CreateObjectFromGLTF(scene, path, position = new THREE.Vec
         });
 
         const obj = gltf.scene;
-        obj.position.copy(position);
-        obj.rotation.copy(rotation);
-        obj.scale.copy(scale);
-        scene.add(obj);
 
-        return obj;
+        obj.traverse((child) => {
+            console.log(child.name, child.type);
+        });
+
+        const box = new THREE.Box3().setFromObject(obj);
+        const center = box.getCenter(new THREE.Vector3());
+
+        obj.position.sub(center);
+
+        const pivotGroup = new THREE.Group();
+        pivotGroup.add(obj);
+
+        pivotGroup.position.copy(position);
+        pivotGroup.rotation.copy(rotation);
+        pivotGroup.scale.copy(scale);
+        scene.add(pivotGroup);
+
+        return pivotGroup;
     } catch (error) {
         console.error('An error happened while loading the model:', error);
         return null;
@@ -91,17 +105,11 @@ export function CreateDirectionalLight(scene, color = 0xffffff, intensity = 1, p
 }
 
 export function SetSkyBox(scene, path){
-    const loader = new THREE.CubeTextureLoader();
-    loader.setPath(path); 
+    const loader = new RGBELoader();
+    loader.load(path, (texture) => {
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        scene.background = texture;
 
-    const skyboxTexture = loader.load([
-    'px.bmp', // Positive X (Right)
-    'nx.bmp', // Negative X (Left)
-    'py.bmp', // Positive Y (Top)
-    'ny.bmp', // Negative Y (Bottom)
-    'pz.bmp', // Positive Z (Front)
-    'nz.bmp'  // Negative Z (Back)
-    ]);
-
-    scene.background = skyboxTexture;
+        scene.environment = texture;
+    }, onload => {}, onerror => {});
 }

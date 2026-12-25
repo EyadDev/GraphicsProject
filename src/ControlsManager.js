@@ -9,6 +9,7 @@ const maxSpeedMod = 35;
 const sideDriftSpeed = 0.1;
 let bankAngle = 0;
 const WorldUp = new THREE.Vector3(0, 1, 0)
+const rotated_offset = new THREE.Vector3();
     
 window.addEventListener('keydown', (e) => {
     switch (e.code) {
@@ -81,14 +82,13 @@ export function UpdateMovement(obj, camera, controls, delta, camera_offset) {
     if (length > 0) {
         obj.rotateX((-forwardInput / length) * rotationAmount * delta);
 
-        bankAngle += (rightInput / length) * rotationAmount * delta;
+        bankAngle = THREE.MathUtils.clamp(bankAngle + (rightInput / length) * rotationAmount * delta, -Math.PI / 2, Math.PI / 2);
         obj.rotateZ((rightInput / length) * rotationAmount * delta);
 
         const clampedSpeed = THREE.MathUtils.clamp((-upInput / length) * moveSpeed, minSpeedMod, maxSpeedMod);
         obj.translateZ(clampedSpeed * delta);
     }
 
-    camera.position.x = obj.position.x + camera_offset.x;
-    camera.position.y = obj.position.y + camera_offset.y;
-    camera.position.z = obj.position.z + camera_offset.z;
+    rotated_offset.copy(camera_offset).applyQuaternion(camera.quaternion);
+    camera.position.copy(obj.position).add(rotated_offset);
 }

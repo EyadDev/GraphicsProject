@@ -4,7 +4,7 @@ import Stats from 'three/addons/libs/stats.module.js';
 import { CreateWaterMaterial, CreateDepthTexture } from './shaders/water/water.js';
 import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere} from './SceneAdder.js';
 import { CreateTerrain } from './TerrainGen.js';
-import {UpdateMovement, InitializeControls, UpdateMovementCamera} from './ControlsManager.js'
+import { UpdateMovement, InitializeControls, UpdateMovementCamera } from './ControlsManager.js'
 import { InitAudio } from './AudioManager.js';
 import { initializeChunkLoader, LoadChunks, BuildNextChunk } from './ChunkLoader.js';
 import { CreateClouds, UpdateClouds } from './CloudGen.js';
@@ -39,6 +39,7 @@ CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 
 CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
 CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
 const plane = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 300, 0), new THREE.Vector3(0,0,0), new THREE.Vector3(3, 3, 3));
+const propeller = plane.getObjectByName('PropPlane_Propeller');
 
 let camera_offset;
 if (ThirdPersonCamera)
@@ -59,7 +60,7 @@ setInterval(() => {
 }, 1000); 
 
 CreateAmbientLight(scene, 0xffffff, 1);
-SetSkyBox(scene, 'models/skybox/')
+SetSkyBox(scene, 'models/skybox/skybox.hdr')
 
 renderer.setAnimationLoop(animate);
 
@@ -104,6 +105,8 @@ function animate() {
 
     UpdateClouds(clouds, delta, camera.position);
 
+    propeller.rotateY(15 * delta);
+
     water.visible = false;
     renderer.setRenderTarget(depthTarget);
     renderer.clear();       
@@ -124,19 +127,10 @@ function animate() {
 
 function InitializeThirdPersonCamera(camera, plane) {
 
-    camera.position.x = plane.position.x;
-    camera.position.y = plane.position.y + 45;
-    camera.position.z = plane.position.z - 45;
+    const offset = new THREE.Vector3(0, 45, 45);
+    camera.position.copy(plane.position).add(offset);
 
-    camera.lookAt(new THREE.Vector3(0, 0, 0));
+    camera.lookAt(plane.position);
 
-    const camera_offset = new THREE.Vector3()
-    camera.getWorldPosition(camera_offset)
-
-    plane.worldToLocal(camera_offset);
-    return {
-        x: camera_offset.x,
-        y: camera_offset.y,
-        z: camera_offset.z,
-    };
+    return new THREE.Vector3(0, 0, offset.length());
 }
