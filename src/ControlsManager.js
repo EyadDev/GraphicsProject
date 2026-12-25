@@ -6,9 +6,9 @@ const moveSpeed = 75;
 const baseSpeed = 55;
 const minSpeedMod = -15;
 const maxSpeedMod = 35;
-const sideDriftSpeed = 35;
+const sideDriftSpeed = 0.1;
 let bankAngle = 0;
-const driftDir = new THREE.Vector3();
+const WorldUp = new THREE.Vector3(0, 1, 0)
     
 window.addEventListener('keydown', (e) => {
     switch (e.code) {
@@ -74,14 +74,9 @@ export function UpdateMovement(obj, camera, controls, delta, camera_offset) {
 
     const length = Math.hypot(forwardInput, rightInput, upInput);
 
-    obj.translateZ(baseSpeed * delta);
+    obj.rotateOnWorldAxis(WorldUp, -Math.sin(bankAngle) * sideDriftSpeed * delta);
 
-    driftDir.set(-1, 0, 0).applyQuaternion(obj.quaternion);
-    driftDir.y = 0;
-    if (driftDir.lengthSq() > 0) {
-        driftDir.normalize();
-        obj.position.addScaledVector(driftDir, bankAngle * sideDriftSpeed * delta);
-    }
+    obj.translateZ(baseSpeed * delta);
 
     if (length > 0) {
         obj.rotateX((-forwardInput / length) * rotationAmount * delta);
@@ -91,8 +86,6 @@ export function UpdateMovement(obj, camera, controls, delta, camera_offset) {
 
         const clampedSpeed = THREE.MathUtils.clamp((-upInput / length) * moveSpeed, minSpeedMod, maxSpeedMod);
         obj.translateZ(clampedSpeed * delta);
-
-        console.log(moveState);
     }
 
     camera.position.x = obj.position.x + camera_offset.x;
