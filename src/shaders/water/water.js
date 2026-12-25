@@ -3,9 +3,8 @@
 import * as THREE from 'three';
 import vertexShader from './vertex.glsl?raw';
 import fragmentShader from './fragment.glsl?raw';
-import { vec3 } from 'three/tsl';
 
-export function CreateWaterMaterial(depthTarget, camera, sun){
+export function CreateWaterMaterial(depthTarget, camera, sun, sunDir){
     const material = new THREE.ShaderMaterial({
         side: THREE.DoubleSide,
         vertexShader: vertexShader,
@@ -32,7 +31,7 @@ export function CreateWaterMaterial(depthTarget, camera, sun){
             uIterFragment: {value: 3},
             uOctaveM: { value: new THREE.Matrix2(1.6, 1.2, -1.2, 1.6)},
 
-            uSunDirection: { value: sun.position },
+            uSunDirection: { value: sunDir },
             uSunColor: { value: sun.color },
             uSkyColor: { value: new THREE.Color(0.42, 0.57, 0.95) },
         },

@@ -32,9 +32,26 @@ const depthTarget = new THREE.WebGLRenderTarget(size.x, size.y, {
     depthBuffer: true,
     depthTexture,
 });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-const sun = CreateDirectionalLight(scene, 0xffffff, 5, new THREE.Vector3(-5, 5, -10));
+const sunDir = new THREE.Vector3(-5, 5, -10).normalize();
+const sunOffset = sunDir.clone().multiplyScalar(800);
+const sun = CreateDirectionalLight(scene, 0xffffff, 5, sunOffset);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
 
+const d = 400;
+sun.shadow.camera.left = -d;
+sun.shadow.camera.right = d;
+sun.shadow.camera.top = d;
+sun.shadow.camera.bottom = -d;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 2000;
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.05;
+
+<<<<<<< HEAD
 CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0));
 CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
 CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
@@ -44,6 +61,10 @@ const plane_mesh = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", n
 scene.add(plane);
 plane.add(plane_mesh)
 const propeller = plane_mesh.getObjectByName('PropPlane_Propeller');
+=======
+const plane = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 300, 0), new THREE.Vector3(0,0,0), new THREE.Vector3(3, 3, 3));
+const propeller = plane.getObjectByName('PropPlane_Propeller');
+>>>>>>> 251bd108875f27ec9b17c73587d6b274f4729dff
 
 let camera_offset;
 if (ThirdPersonCamera)
@@ -53,7 +74,7 @@ if (ThirdPersonCamera)
 
 const radius = 16;
 
-const water_mat = CreateWaterMaterial(depthTarget, camera, sun);
+const water_mat = CreateWaterMaterial(depthTarget, camera, sun, sunDir);
 const water = CreatePlane(scene, water_mat, radius * 2 * 64, radius * 2 * 64, radius * 2 * 64, radius * 2 * 64, new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0));
 water.geometry.rotateX(-Math.PI / 2);
 
@@ -63,8 +84,12 @@ setInterval(() => {
     LoadChunks(camera.position.x, camera.position.z);  
 }, 1000); 
 
-CreateAmbientLight(scene, 0xffffff, 1);
-SetSkyBox(scene, 'models/skybox/skybox.hdr')
+CreateAmbientLight(scene, 0xffffff, 0.6);
+
+SetSkyBox(scene, 'models/skybox/skybox.hdr', (hdrSunDir) => {
+    sunDir.copy(hdrSunDir);
+    sunOffset.copy(hdrSunDir).multiplyScalar(800);
+});
 
 renderer.setAnimationLoop(animate);
 
@@ -111,10 +136,19 @@ function animate() {
 
     propeller.rotateY(15 * delta);
 
+    const focus = ThirdPersonCamera ? plane.position : camera.position;
+    sun.target.position.copy(focus);
+    sun.position.copy(focus).add(sunOffset);
+    sun.target.updateMatrixWorld();
+
+    renderer.shadowMap.autoUpdate = false;
+
     water.visible = false;
     renderer.setRenderTarget(depthTarget);
     renderer.clear();       
     renderer.render(scene, camera);
+
+    renderer.shadowMap.autoUpdate = true;
 
     water.visible = true;
     renderer.setRenderTarget(null);
