@@ -7,16 +7,13 @@ import { PopulateTreesOnChunk } from './TreeGen.js';
 export function CreateTerrain(scene, seed, width, length, Height, row, col){
     const terrain = CreatePlane(
     scene, 
-    new THREE.MeshStandardMaterial({ vertexColors: true }), 
-    width, length, width, length, 
+    new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true }), 
+    width, length, width / 4, length / 4, 
     new THREE.Vector3(row, 0, col), 
     new THREE.Euler(-Math.PI / 2, 0, 0)
     );
 
     const pos = terrain.geometry.attributes.position;
-    const normals = terrain.geometry.attributes.normal;
-    const colors = new Float32Array(pos.count * 3);
-    const color = new THREE.Color();
 
     const noise_height = HeightMap(seed, width + 1, length + 1, row, -col);
     const noise_continent = ContinentalnessMap(seed, width + 1, length + 1, row, -col);
@@ -51,51 +48,75 @@ export function CreateTerrain(scene, seed, width, length, Height, row, col){
         pos.setZ(i, z);
     }
 
+    const nonIndexed = terrain.geometry.toNonIndexed();
+    terrain.geometry.dispose();
+    terrain.geometry = nonIndexed;
     terrain.geometry.computeVertexNormals();
     terrain.updateMatrixWorld(true);
+
     const normalMatrix = new THREE.Matrix3().getNormalMatrix(terrain.matrixWorld);
     const worldUp = new THREE.Vector3(0, 1, 0);
 
+    const pos_n = terrain.geometry.attributes.position;
+    const normals = terrain.geometry.attributes.normal;
+    const colors = new Float32Array(pos_n.count * 3);
+    const color = new THREE.Color();
+    const vA = new THREE.Vector3();
+    const vB = new THREE.Vector3();
+    const vC = new THREE.Vector3();
+    const faceNormal = new THREE.Vector3();
+
+    const clampIdx = (val, max) => Math.max(0, Math.min(max, Math.round(val)));
     const treePositions = { grass: [], sand: [], snow: [] };
-    for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const y = pos.getY(i);  
 
-        let elevation = pos.getZ(i) / Height;
-        let temp = noise_temp[y + width / 2][x + length / 2];
+    for (let i = 0; i < pos_n.count; i += 3) {
+        vA.fromBufferAttribute(pos_n, i);
+        vB.fromBufferAttribute(pos_n, i + 1);
+        vC.fromBufferAttribute(pos_n, i + 2);
 
-        const normal = new THREE.Vector3()
+        const avgX = (vA.x + vB.x + vC.x) / 3;
+        const avgY = (vA.y + vB.y + vC.y) / 3;
+        const avgZ = (vA.z + vB.z + vC.z) / 3;
+
+        const ix = clampIdx(avgX + width / 2, width);
+        const iy = clampIdx(avgY + length / 2, length);
+
+        const elevation = avgZ / Height;
+        const temp = noise_temp[iy]?.[ix] ?? 0;
+
+        faceNormal
             .fromBufferAttribute(normals, i)
+            .add(new THREE.Vector3().fromBufferAttribute(normals, i + 1))
+            .add(new THREE.Vector3().fromBufferAttribute(normals, i + 2))
+            .normalize()
             .applyMatrix3(normalMatrix)
             .normalize();
 
-        if (normal.dot(worldUp) > 0.7) {
-            if (elevation < 0.018) {
-                color.set(0xe3d84e); // beach sand
-                if (elevation > 0.008) {
-                    treePositions.sand.push({ x: x + row, y: pos.getZ(i), z: -y + col });
-                }
-            } else if (temp < -0.13) {
-                color.set(0xddecfc); // snow
-                treePositions.snow.push({ x: x + row, y: pos.getZ(i), z: -y + col });
-            } else if (temp > 0.13) {
-                color.set(0xe3d84e); // desert sand
-                treePositions.sand.push({ x: x + row, y: pos.getZ(i), z: -y + col });
-            } else {
-                color.set(0x2baa11); // grass
-                treePositions.grass.push({ x: x + row, y: pos.getZ(i), z: -y + col });
-            }
-        }
-        else{
-            color.set(0x4e5b6a); // Mountain
-        }                   
+        const worldPos = { x: avgX + row, y: avgZ, z: -avgY + col };
 
-        color.toArray(colors, i * 3);
+        if (faceNormal.dot(worldUp) <= 0.8) {
+            color.set(0x4e5b6a); // mountain
+        } else if (elevation < 0.018) {
+            color.set(0xe3d84e); // beach sand
+            if (elevation > 0.008) treePositions.sand.push(worldPos);
+        } else if (temp < -0.13) {
+            color.set(0xddecfc); // snow
+            treePositions.snow.push(worldPos);
+        } else if (temp > 0.13) {
+            color.set(0xe3d84e); // desert sand
+            treePositions.sand.push(worldPos);
+        } else {
+            color.set(0x2baa11); // grass
+            treePositions.grass.push(worldPos);
+        }
+
+        for (let k = 0; k < 3; k++) {
+            color.toArray(colors, (i + k) * 3);
+        }
     }
 
-    pos.needsUpdate = true;
-    terrain.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    
+    terrain.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
     const trees = PopulateTreesOnChunk(treePositions);
     if (trees) {
         scene.add(trees);

@@ -6,19 +6,19 @@ export const TREE_CONFIG = {
     grass: {
         path: 'models/tree/pine.glb',
         scale: { min: 4.5, range: 3.0 },
-        probability: 0.005,
+        probability: 0.04,
         roughness: 0.95,
         metalness: 0.0,
     },
     sand: {
         path: 'models/tree/palm.glb',
         scale: { min: 1.0, range: 0.6 },
-        probability: 0.004,
+        probability: 0.032,
     },
     snow: {
         path: 'models/tree/snow.glb',
         scale: { min: 3.5, range: 2.0 },
-        probability: 0.002,
+        probability: 0.016,
     },
 };
 
