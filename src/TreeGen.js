@@ -1,18 +1,31 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+// Single place to tweak model paths, sizes, and spawn probabilities
+export const TREE_CONFIG = {
+    grass: {
+        path: 'models/tree/pine.glb',
+        scale: { min: 4.5, range: 3.0 },
+        probability: 0.005,
+    },
+    sand: {
+        path: 'models/tree/palm.glb',
+        scale: { min: 1.0, range: 0.6 },
+        probability: 0.004,
+    },
+    snow: {
+        path: 'models/tree/snow.glb',
+        scale: { min: 3.5, range: 2.0 },
+        probability: 0.002,
+    },
+};
+
 const loader = new GLTFLoader();
 const treeCache = {}; // { grass: [...], sand: [...], snow: [...] }
 
 export async function LoadTreeModels() {
-    const models = {
-        grass: 'models/tree/pine.glb',
-        sand: 'models/tree/palm.glb',
-        snow: 'models/tree/snow.glb',
-    };
-
-    for (const [biome, path] of Object.entries(models)) {
-        const gltf = await loader.loadAsync(path);
+    for (const [biome, cfg] of Object.entries(TREE_CONFIG)) {
+        const gltf = await loader.loadAsync(cfg.path);
         const parts = [];
 
         gltf.scene.updateMatrixWorld(true);
@@ -29,16 +42,6 @@ export async function LoadTreeModels() {
                     material.side = THREE.DoubleSide;
                 }
 
-                if (biome === 'grass') {
-                    console.log('pine material:', {
-                        color: material.color?.getHexString(),
-                        hasMap: !!material.map,
-                        vertexColors: material.vertexColors,
-                        hasColorAttr: !!geometry.attributes.color,
-                        type: material.type,
-                    });
-                }
-
                 parts.push({ geometry, material });
             }
         });
@@ -51,20 +54,16 @@ export function PopulateTreesOnChunk(positionsByBiome) {
     const treeGroup = new THREE.Group();
     const dummy = new THREE.Object3D();
 
-    const scaleConfig = {
-        grass: { min: 4.5, range: 3.0 }, // pines
-        sand:  { min: 1.0, range: 0.6 }, // visible palms
-        snow:  { min: 3.5, range: 2.0 }, // snow trees (kept under 8.0)
-    };
-
     for (const [biome, positions] of Object.entries(positionsByBiome)) {
         const parts = treeCache[biome];
-        if (!parts || parts.length === 0 || positions.length === 0) continue;
+        const cfg = TREE_CONFIG[biome];
+        if (!parts || parts.length === 0 || !cfg || positions.length === 0) continue;
 
-        const cfg = scaleConfig[biome] || { min: 1.5, range: 1.0 };
+        const matrices = [];
+        for (const { x, y, z } of positions) {
+            if (Math.random() >= cfg.probability) continue;
 
-        const matrices = positions.map(({ x, y, z }) => {
-            const baseScale = cfg.min + Math.random() * cfg.range;
+            const baseScale = cfg.scale.min + Math.random() * cfg.scale.range;
             const heightMult = 0.85 + Math.random() * 0.45;
             const widthMult = 0.9 + Math.random() * 0.25;
 
@@ -72,8 +71,10 @@ export function PopulateTreesOnChunk(positionsByBiome) {
             dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
             dummy.scale.set(baseScale * widthMult, baseScale * heightMult, baseScale * widthMult);
             dummy.updateMatrix();
-            return dummy.matrix.clone();
-        });
+            matrices.push(dummy.matrix.clone());
+        }
+
+        if (matrices.length === 0) continue;
 
         for (const part of parts) {
             const instanced = new THREE.InstancedMesh(part.geometry, part.material, matrices.length);

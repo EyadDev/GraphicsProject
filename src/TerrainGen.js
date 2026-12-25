@@ -71,34 +71,19 @@ export function CreateTerrain(scene, seed, width, length, Height, row, col){
 
         if (normal.dot(worldUp) > 0.7) {
             if (elevation < 0.018) {
-                color.set(0xe3d84e); // sand
-                if (elevation > 0.008 && Math.random() < 0.003) {
-                    treePositions.sand.push({
-                        x: x + row,
-                        y: pos.getZ(i),
-                        z: -y + col
-                    });
+                color.set(0xe3d84e); // beach sand
+                if (elevation > 0.008) {
+                    treePositions.sand.push({ x: x + row, y: pos.getZ(i), z: -y + col });
                 }
             } else if (temp < -0.13) {
                 color.set(0xddecfc); // snow
-                if (Math.random() < 0.003) {
-                    treePositions.snow.push({
-                        x: x + row,
-                        y: pos.getZ(i),
-                        z: -y + col
-                    });
-                }
+                treePositions.snow.push({ x: x + row, y: pos.getZ(i), z: -y + col });
             } else if (temp > 0.13) {
-                color.set(0xe3d84e); // sand
+                color.set(0xe3d84e); // desert sand
+                treePositions.sand.push({ x: x + row, y: pos.getZ(i), z: -y + col });
             } else {
-                color.set(0x2baa11); // Grass
-                if (Math.random() < 0.005) {
-                    treePositions.grass.push({
-                        x: x + row,
-                        y: pos.getZ(i),
-                        z: -y + col
-                    });
-                }
+                color.set(0x2baa11); // grass
+                treePositions.grass.push({ x: x + row, y: pos.getZ(i), z: -y + col });
             }
         }
         else{
