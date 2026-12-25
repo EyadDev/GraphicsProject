@@ -2,14 +2,13 @@ import * as THREE from 'three';
 
 import { GenerateNoiseMap } from './PerlinNoiseGen';
 import { CreatePlane } from './SceneAdder';
-import { sample } from 'three/tsl';
 
-export function CreateTerrain(scene, seed, width, length, Height){
+export function CreateTerrain(scene, seed, width, length, Height, row, col){
     const terrain = CreatePlane(
     scene, 
     new THREE.MeshStandardMaterial({ vertexColors: true }), 
     width, length, width, length, 
-    new THREE.Vector3(0, 0, 0), 
+    new THREE.Vector3(row, 0, col), 
     new THREE.Euler(-Math.PI / 2, 0, 0)
     );
 
@@ -18,10 +17,10 @@ export function CreateTerrain(scene, seed, width, length, Height){
     const colors = new Float32Array(pos.count * 3);
     const color = new THREE.Color();
 
-    const noise_height = HeightMap(seed, width + 1, length + 1);
-    const noise_continent = ContinentalnessMap(seed, width + 1, length + 1);
-    const noise_temp = TemperatureMap(seed, width + 1, length + 1);
-    const noise_erosion = ErosionMap(seed, width + 1, length + 1);
+    const noise_height = HeightMap(seed, width + 1, length + 1, row, -col);
+    const noise_continent = ContinentalnessMap(seed, width + 1, length + 1, row, -col);
+    const noise_temp = TemperatureMap(seed, width + 1, length + 1, row, -col);
+    const noise_erosion = ErosionMap(seed, width + 1, length + 1, row, -col);
 
     const ocean_threshold = -0.3;
     const land_threshold = 0.3;
@@ -30,7 +29,7 @@ export function CreateTerrain(scene, seed, width, length, Height){
         const x = pos.getX(i);
         const y = pos.getY(i);  
 
-        let sampleHeight = (noise_height[y + width / 2][x + length / 2] + 1) / 2;
+        let sampleHeight = (noise_height[y + width / 2][x + length / 2] * 2.5 + 1) / 2;
         let sampleContinent = noise_continent[y + width / 2][x + length / 2];
         let sampleErosion = 1 / (1 + Math.exp(-4 * noise_erosion[y + width / 2][x + length / 2] + 1));
         let elevation = 0;
@@ -73,9 +72,9 @@ export function CreateTerrain(scene, seed, width, length, Height){
                 color.set(0xe3d84e); // sand
             }
             else
-                if(temp < -0.33)
+                if(temp < -0.13)
                     color.set(0xddecfc); // snow
-                else if(temp > 0.33)
+                else if(temp > 0.13)
                     color.set(0xe3d84e); // sand
                 else
                     color.set(0x2baa11); // Grass
@@ -89,46 +88,48 @@ export function CreateTerrain(scene, seed, width, length, Height){
 
     pos.needsUpdate = true;
     terrain.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    
+    return terrain;
 }
 
 // To achieve our desired terrain, we will layer several noise maps with different effects together
 // this method is inspired by Minecraft world generation
 
 // decides between Ocean/Beach/Land
-function ContinentalnessMap(seed, width, length){
+function ContinentalnessMap(seed, width, length, row, col){
     const scale = 1000;
     const octaves = 2;
     const persistance = 0.5;
     const lacunarity = 1.2; 
 
-    return GenerateNoiseMap(seed, width + 1, length + 1, scale, octaves, persistance, lacunarity);
+    return GenerateNoiseMap(seed, width + 1, length + 1, scale, octaves, persistance, lacunarity, row, col);
 }
 
 // the height of the terrain
-function HeightMap(seed, width, length){
+function HeightMap(seed, width, length, row, col){
     const scale = 200;
     const octaves = 8;
     const persistance = 0.4;
     const lacunarity = 2; 
 
-    return GenerateNoiseMap(seed, width + 1, length + 1, scale, octaves, persistance, lacunarity);
+    return GenerateNoiseMap(seed, width + 1, length + 1, scale, octaves, persistance, lacunarity, row, col);
 }
 
-function TemperatureMap(seed, width, length){
-    const scale = 2000;
+function TemperatureMap(seed, width, length, row, col){
+    const scale = 4000;
     const octaves = 5;
     const persistance = 0.5;
     const lacunarity = 4; 
 
-    return GenerateNoiseMap(seed, width + 1, length + 1, scale, octaves, persistance, lacunarity);
+    return GenerateNoiseMap(seed, width + 1, length + 1, scale, octaves, persistance, lacunarity, row, col);
 }
 
-function ErosionMap(seed, width, length){
-    const scale = 2000;
+function ErosionMap(seed, width, length, row, col){
+    const scale = 1000;
     const octaves = 1;
     const persistance = 0.5;
     const lacunarity = 2; 
 
-    return GenerateNoiseMap(seed, width + 1, length + 1, scale, octaves, persistance, lacunarity);
+    return GenerateNoiseMap(seed, width + 1, length + 1, scale, octaves, persistance, lacunarity, row, col);
 }
 

@@ -5,9 +5,10 @@ import { CreateWaterMaterial, CreateDepthTexture } from './shaders/water/water.j
 import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere} from './SceneAdder.js';
 import { CreateTerrain } from './TerrainGen.js';
 import {UpdateMovement, InitializeControls, UpdateMovementCamera} from './ControlsManager.js'
+import { initializeChunkLoader, LoadChunks, BuildNextChunk } from './ChunkLoader.js';
 
 const scene = InitializeScene();
-const camera = InitializeCamera(90, window.innerWidth / window.innerHeight, 0.1, 2000, new THREE.Vector3(0, 0, 3));
+const camera = InitializeCamera(90, window.innerWidth / window.innerHeight, 0.1, 30 * 64, new THREE.Vector3(0, 0, 3));
 const renderer = InitializeRenderer(true, window.innerWidth, window.innerHeight);
 const controls = InitializeControls(camera, renderer);
 const clock = new THREE.Clock();
@@ -62,7 +63,10 @@ function animate() {
     renderer.render(scene, camera);
 
     stats.end()
+    for(let i = 0; i < 2; i++)
+        BuildNextChunk(scene);
 
+    water.position.set(camera.position.x, 0, camera.position.z);
     water_mat.uniforms.uTime.value += delta;
 }
 
@@ -109,13 +113,17 @@ if (ThirdPersonCamera)
     const camera_offset = InitializeThirdPersonCamera(camera, plane);
 }
 
-const worldSize = 2048;
+const radius = 16;
 
 const water_mat = CreateWaterMaterial(depthTarget, camera, sun);
-const water = CreatePlane(scene, water_mat, worldSize, worldSize, worldSize, worldSize, new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0));
+const water = CreatePlane(scene, water_mat, radius * 2 * 64, radius * 2 * 64, radius * 2 * 64, radius * 2 * 64, new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0));
 water.geometry.rotateX(-Math.PI / 2);
 
-CreateTerrain(scene, Date.now(), worldSize, worldSize, 512);
+initializeChunkLoader(radius);
+
+setInterval(() => {
+    LoadChunks(scene, camera.position.x, camera.position.z);  
+}, 1000); 
 
 CreateAmbientLight(scene, 0xffffff, 1);
 SetSkyBox(scene, 'models/skybox/')
