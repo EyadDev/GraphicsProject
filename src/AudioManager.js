@@ -4,32 +4,49 @@ let listener;
 let engineSound;
 let oceanSound;
 let audioUnlocked = false;
+let isMuted = false;
 
-export function InitAudio(camera, enginePath = 'models/audio/plane.mp3', oceanPath = 'models/audio/ocean.mp3') {
+export function InitAudio(
+    camera,
+    plane = null, // kept optional so existing InitAudio(camera, plane) calls don't break
+    enginePath = 'models/audio/plane.mp3',
+    oceanPath = 'models/audio/ocean.mp3'
+) {
     listener = new THREE.AudioListener();
     camera.add(listener);
 
     const audioLoader = new THREE.AudioLoader();
 
-    //engine loop
+    // 1. Non-positional engine sound (constant full volume everywhere)
     engineSound = new THREE.Audio(listener);
-    audioLoader.load(enginePath, (buffer) => {
-        engineSound.setBuffer(buffer);
-        engineSound.setLoop(true);
-        engineSound.setVolume(0.5);
-        if (audioUnlocked && !engineSound.isPlaying) engineSound.play();
-    });
+    audioLoader.load(
+        enginePath,
+        (buffer) => {
+            engineSound.setBuffer(buffer);
+            engineSound.setLoop(true);
+            engineSound.setVolume(1.0);
 
-    //ocean loop
+            if (audioUnlocked && !engineSound.isPlaying) engineSound.play();
+        },
+        undefined,
+        (err) => console.error('Engine load error:', err)
+    );
+
+    // 2. Ocean loop (volume scales with camera altitude in UpdateAudio)
     oceanSound = new THREE.Audio(listener);
-    audioLoader.load(oceanPath, (buffer) => {
-        oceanSound.setBuffer(buffer);
-        oceanSound.setLoop(true);
-        oceanSound.setVolume(0.4);
-        if (audioUnlocked && !oceanSound.isPlaying) oceanSound.play();
-    });
+    audioLoader.load(
+        oceanPath,
+        (buffer) => {
+            oceanSound.setBuffer(buffer);
+            oceanSound.setLoop(true);
+            oceanSound.setVolume(0.25);
 
-    // Browsers block autoplay until a user gesture
+            if (audioUnlocked && !oceanSound.isPlaying) oceanSound.play();
+        },
+        undefined,
+        (err) => console.error('Ocean load error:', err)
+    );
+
     const unlock = () => {
         if (audioUnlocked) return;
         audioUnlocked = true;
@@ -40,10 +57,38 @@ export function InitAudio(camera, enginePath = 'models/audio/plane.mp3', oceanPa
         if (engineSound?.buffer && !engineSound.isPlaying) engineSound.play();
         if (oceanSound?.buffer && !oceanSound.isPlaying) oceanSound.play();
 
-        window.removeEventListener('click', unlock);
+        window.removeEventListener('pointerdown', unlock);
         window.removeEventListener('keydown', unlock);
     };
 
-    window.addEventListener('click', unlock);
+    window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
+
+    // Press M to mute/unmute
+    window.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'm') {
+            ToggleAudio();
+        }
+    });
+}
+
+export function UpdateAudio(cameraPos) {
+    if (!oceanSound || !oceanSound.isPlaying) return;
+
+    // Loud near water (y <= 10), fades smoothly to silent at y >= 180
+    const altitude = Math.max(0, cameraPos.y);
+    const t = THREE.MathUtils.clamp(1 - altitude / 180, 0, 1);
+    oceanSound.setVolume(t * 0.25);
+}
+
+export function ToggleAudio() {
+    if (!listener) return false;
+
+    isMuted = !isMuted;
+    listener.setMasterVolume(isMuted ? 0 : 1);
+    return isMuted;
+}
+
+export function IsAudioMuted() {
+    return isMuted;
 }
