@@ -5,6 +5,7 @@ import { CreateWaterMaterial, CreateDepthTexture } from './shaders/water/water.j
 import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere} from './SceneAdder.js';
 import { CreateTerrain } from './TerrainGen.js';
 import {UpdateMovement, InitializeControls, UpdateMovementCamera} from './ControlsManager.js'
+import { InitAudio } from './AudioManager.js';
 import { initializeChunkLoader, LoadChunks, BuildNextChunk } from './ChunkLoader.js';
 import { CreateClouds, UpdateClouds } from './CloudGen.js';
 import { LoadTreeModels } from './TreeGen.js';
@@ -16,7 +17,7 @@ const renderer = InitializeRenderer(true, window.innerWidth, window.innerHeight)
 const controls = InitializeControls(camera, renderer);
 const clouds = CreateClouds(scene);
 const clock = new THREE.Clock();
-
+InitAudio(camera);
 const ThirdPersonCamera = true;
 
 const stats = new Stats();
