@@ -55,6 +55,6 @@ export function BuildNextChunk(scene){
         (x - WORLD_CHUNK_WIDTH / 2) * CHUNK_WIDTH,
         (z - WORLD_CHUNK_LENGTH / 2) * CHUNK_LENGTH
     );
-    
-    loaded_chunks.push(chunk_grid[x][z]);
+
+    chunk_grid[x][z].visible = false;
 }
