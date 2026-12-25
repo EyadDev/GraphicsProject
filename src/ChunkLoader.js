@@ -22,11 +22,14 @@ export function initializeChunkLoader(rad, seed){
 }
 
 export function LoadChunks(cameraX, cameraZ){
-    const centerX =  Math.floor(cameraX / CHUNK_WIDTH + WORLD_CHUNK_WIDTH / 2);
-    const centerZ =  Math.floor(cameraZ / CHUNK_LENGTH + WORLD_CHUNK_LENGTH / 2);
+    const centerX = Math.floor(cameraX / CHUNK_WIDTH + WORLD_CHUNK_WIDTH / 2);
+    const centerZ = Math.floor(cameraZ / CHUNK_LENGTH + WORLD_CHUNK_LENGTH / 2);
 
     loaded_chunks.forEach((element) => {
         element.visible = false;
+        if (element.userData.trees) {
+            element.userData.trees.visible = false;
+        }
     });
 
     loaded_chunks.length = 0;
@@ -39,6 +42,9 @@ export function LoadChunks(cameraX, cameraZ){
             }
             else if(chunk_grid[x][z] !== 1){
                 chunk_grid[x][z].visible = true;
+                if (chunk_grid[x][z].userData.trees) {
+                    chunk_grid[x][z].userData.trees.visible = true;
+                }
                 loaded_chunks.push(chunk_grid[x][z]);
             }
         }
@@ -57,4 +63,7 @@ export function BuildNextChunk(scene){
     );
 
     chunk_grid[x][z].visible = false;
+    if (chunk_grid[x][z].userData.trees) {
+        chunk_grid[x][z].userData.trees.visible = false;
+    }
 }
