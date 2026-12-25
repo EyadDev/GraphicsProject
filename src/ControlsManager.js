@@ -1,7 +1,10 @@
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js'
+import * as THREE from "three";
 
 const moveState = { forward: false, backward: false, left: false, right: false, up: false, down: false };
-const moveSpeed = 100.0;
+const moveSpeed = 25.0;
+const baseSpeed = 5;
+const sideDriftSpeed = 5;
     
 window.addEventListener('keydown', (e) => {
     switch (e.code) {
@@ -9,6 +12,8 @@ window.addEventListener('keydown', (e) => {
         case 'KeyS': moveState.backward = true; break;
         case 'KeyA': moveState.left = true; break;
         case 'KeyD': moveState.right = true; break;
+        case 'KeyE': moveState.tiltRight = true; break;
+        case 'KeyQ': moveState.tiltLeft = true; break;
         case 'Space': moveState.up = true; break;
         case 'ShiftLeft': moveState.down = true; break;
     }
@@ -20,6 +25,8 @@ window.addEventListener('keyup', (e) => {
         case 'KeyS': moveState.backward = false; break;
         case 'KeyA': moveState.left = false; break;
         case 'KeyD': moveState.right = false; break;
+        case 'KeyE': moveState.tiltRight = false; break;
+        case 'KeyQ': moveState.tiltLeft = false; break;
         case 'Space': moveState.up = false; break;
         case 'ShiftLeft': moveState.down = false; break;
     }
@@ -34,7 +41,7 @@ export function InitializeControls(camera, renderer){
     });
 
     controls.addEventListener('unlock', () => {
-        moveState.forward = moveState.backward = moveState.left = moveState.right = false;
+        moveState.forward = moveState.backward = moveState.left = moveState.right = moveState.tiltRight = moveState.tiltLeft = false;
     });                        
 
     return controls;
@@ -59,19 +66,26 @@ export function UpdateMovementCamera(camera, controls, delta) {
 export function UpdateMovement(obj, camera, controls, delta, camera_offset) {
     if (!controls.isLocked) return;
 
-    camera.position.x = obj.position.x + camera_offset.x;
-    camera.position.y = obj.position.y + camera_offset.y;
-    camera.position.z = obj.position.z + camera_offset.z;
+    //obj.rotation.order = 'YXZ'
+
+    const rotationAmount = THREE.MathUtils.degToRad(45);
 
     const forwardInput = Number(moveState.forward) - Number(moveState.backward);
     const rightInput = Number(moveState.right) - Number(moveState.left);
     const upInput = Number(moveState.up) - Number(moveState.down);
+    const tiltInput = Number(moveState.tiltRight) - Number(moveState.tiltLeft);
 
-    const length = Math.hypot(forwardInput, rightInput, upInput);
+    const length = Math.hypot(forwardInput, rightInput, upInput, tiltInput);
 
     if (length > 0) {
-        obj.position.x += ((forwardInput / length) * moveSpeed * delta);
-        obj.position.z += ((rightInput / length) * moveSpeed * delta);
-        obj.position.y += (upInput / length) * moveSpeed * delta;
+        obj.rotateX(((-forwardInput / length) * rotationAmount * delta));
+        obj.rotateZ(((rightInput / length) * rotationAmount * delta));
+        obj.translateZ(((-upInput / length) * moveSpeed * delta) + baseSpeed);
+        //const lateralShift = Math.sin(obj.rotation.z) * sideDriftSpeed * delta;
+        obj.translateX((tiltInput / length) * sideDriftSpeed * delta);
+
+        camera.position.x = (obj.position.x + camera_offset.x);
+        camera.position.y = (obj.position.y + camera_offset.y);
+        camera.position.z = (obj.position.z + camera_offset.z);
     }
 }

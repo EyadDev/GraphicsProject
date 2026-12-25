@@ -40,7 +40,7 @@ function makeCloud() {
     return new THREE.Mesh(merged, cloudMat);
 }
 
-export function CreateClouds(scene, count = 60, areaSize = 2000, minHeight = 140, maxHeight = 240) {
+export function CreateClouds(scene, count = 60, areaSize = 2000, minHeight = 650, maxHeight = 950) {
     const clouds = [];
 
     for (let i = 0; i < count; i++) {
