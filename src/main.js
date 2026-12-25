@@ -4,13 +4,15 @@ import Stats from 'three/addons/libs/stats.module.js';
 import { CreateWaterMaterial, CreateDepthTexture } from './shaders/water/water.js';
 import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere} from './SceneAdder.js';
 import { CreateTerrain } from './TerrainGen.js';
-import { UpdateMovement, InitializeControls } from './ControlsManager.js'
+import {UpdateMovement, InitializeControls, UpdateMovementCamera} from './ControlsManager.js'
 
 const scene = InitializeScene();
 const camera = InitializeCamera(90, window.innerWidth / window.innerHeight, 0.1, 2000, new THREE.Vector3(0, 0, 3));
 const renderer = InitializeRenderer(true, window.innerWidth, window.innerHeight);
 const controls = InitializeControls(camera, renderer);
 const clock = new THREE.Clock();
+
+const ThirdPersonCamera = false;
 
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -43,7 +45,11 @@ function animate() {
     stats.begin()
 
     const delta = clock.getDelta();
-    UpdateMovement(camera, controls, delta);
+    if (!ThirdPersonCamera) {
+        UpdateMovementCamera(camera, controls, delta);
+    } else {
+        UpdateMovement(plane, camera, controls, delta, camera_offset);
+    }
 
     water.visible = false;
     renderer.setRenderTarget(depthTarget);
@@ -73,12 +79,35 @@ const depthTarget = new THREE.WebGLRenderTarget(size.x, size.y, {
     depthTexture,
 });
 
+function InitializeThirdPersonCamera(camera, plane) {
+
+    camera.position.x = plane.position.x + 5;
+    camera.position.y = plane.position.y + 5;
+    camera.position.z = plane.position.z;
+
+    camera.lookAt(new THREE.Vector3(-1, 0, 0));
+
+    const camera_offset = new THREE.Vector3()
+    camera.getWorldPosition(camera_offset)
+
+    plane.worldToLocal(camera_offset);
+    return {
+        x: camera_offset.x,
+        y: camera_offset.y,
+        z: camera_offset.z,
+    };
+}
+
 const sun = CreateDirectionalLight(scene, 0xffffff, 5, new THREE.Vector3(-5, 5, -10));
 
 CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0));
 CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
 CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
-CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 10, 0), new THREE.Vector3(0,0,0), new THREE.Vector3(3, 3, 3));
+const plane = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 10, 0), new THREE.Vector3(0,0,0), new THREE.Vector3(3, 3, 3));
+if (ThirdPersonCamera)
+{
+    const camera_offset = InitializeThirdPersonCamera(camera, plane);
+}
 
 const worldSize = 2048;
 

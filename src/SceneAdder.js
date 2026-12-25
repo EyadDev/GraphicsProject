@@ -3,21 +3,27 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const loader = new GLTFLoader();
 
-export function CreateObjectFromGLTF(scene, path, position = new THREE.Vector3(0, 0, 0), rotation = new THREE.Euler(0, 0, 0), scale = new THREE.Vector3(1, 1, 1)){
-    loader.load(path, (gltf) => {
+export async function CreateObjectFromGLTF(scene, path, position = new THREE.Vector3(0, 0, 0), rotation = new THREE.Euler(0, 0, 0), scale = new THREE.Vector3(1, 1, 1)) {
+    try {
+        const gltf = await loader.loadAsync(path, (progress) => {
+            if (progress.total > 0) {
+                console.log(`${(progress.loaded / progress.total) * 100}% loaded`);
+            }
+        });
+
         const obj = gltf.scene;
         obj.position.copy(position);
         obj.rotation.copy(rotation);
-        obj.scale.copy(scale); 
+        obj.scale.copy(scale);
         scene.add(obj);
 
         return obj;
-    }, (progress) => {
-        console.log(`${(progress.loaded / progress.total) * 100}% loaded`);
-    }, (error) => {
+    } catch (error) {
         console.error('An error happened while loading the model:', error);
-    });
+        return null;
+    }
 }
+
 
 export function CreatePlane(scene, material, width = 10, height = 10, widthSegments = 10, heightSegments = 10, position = new THREE.Vector3(0, 0, 0), rotation = new THREE.Euler(0, 0, 0)){
     const geometry = new THREE.PlaneGeometry(width, height, widthSegments, heightSegments);

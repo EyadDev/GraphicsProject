@@ -40,7 +40,7 @@ export function InitializeControls(camera, renderer){
     return controls;
 }
 
-export function UpdateMovement(camera, controls, delta) {
+export function UpdateMovementCamera(camera, controls, delta) {
     if (!controls.isLocked) return;
 
     const forwardInput = Number(moveState.forward) - Number(moveState.backward);
@@ -53,5 +53,25 @@ export function UpdateMovement(camera, controls, delta) {
         controls.moveForward((forwardInput / length) * moveSpeed * delta);
         controls.moveRight((rightInput / length) * moveSpeed * delta);
         camera.position.y += (upInput/length) * moveSpeed * delta;
+    }
+}
+
+export function UpdateMovement(obj, camera, controls, delta, camera_offset) {
+    if (!controls.isLocked) return;
+
+    camera.position.x = obj.position.x + camera_offset.x;
+    camera.position.y = obj.position.y + camera_offset.y;
+    camera.position.z = obj.position.z + camera_offset.z;
+
+    const forwardInput = Number(moveState.forward) - Number(moveState.backward);
+    const rightInput = Number(moveState.right) - Number(moveState.left);
+    const upInput = Number(moveState.up) - Number(moveState.down);
+
+    const length = Math.hypot(forwardInput, rightInput, upInput);
+
+    if (length > 0) {
+        obj.position.x += ((forwardInput / length) * moveSpeed * delta);
+        obj.position.y += ((rightInput / length) * moveSpeed * delta);
+        obj.position.y += (upInput / length) * moveSpeed * delta;
     }
 }
