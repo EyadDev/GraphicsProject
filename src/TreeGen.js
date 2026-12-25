@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// Single place to tweak model paths, sizes, and spawn probabilities
+// Single place to tweak trees, indluge yourself mr eyad
 export const TREE_CONFIG = {
     grass: {
         path: 'models/tree/pine.glb',
         scale: { min: 4.5, range: 3.0 },
         probability: 0.005,
+        roughness: 0.95,
+        metalness: 0.0,
     },
     sand: {
         path: 'models/tree/palm.glb',
@@ -35,6 +37,9 @@ export async function LoadTreeModels() {
                 geometry.applyMatrix4(child.matrixWorld);
 
                 const material = child.material.clone();
+                if (cfg.roughness !== undefined) material.roughness = cfg.roughness;
+                if (cfg.metalness !== undefined) material.metalness = cfg.metalness;
+
                 if (material.map) {
                     material.alphaTest = 0.5;
                     material.transparent = false;
