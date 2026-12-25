@@ -71,7 +71,7 @@ export function UpdateMovement(obj, camera, controls, delta, camera_offset) {
 
     if (length > 0) {
         obj.position.x += ((forwardInput / length) * moveSpeed * delta);
-        obj.position.y += ((rightInput / length) * moveSpeed * delta);
+        obj.position.z += ((rightInput / length) * moveSpeed * delta);
         obj.position.y += (upInput / length) * moveSpeed * delta;
     }
 }
