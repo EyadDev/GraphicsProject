@@ -13,12 +13,12 @@ export const TREE_CONFIG = {
     sand: {
         path: 'models/tree/palm.glb',
         scale: { min: 7.0, range: 6.0 },
-        probability: 0.0003,
+        probability: 0.0005,
     },
     snow: {
         path: 'models/tree/snow.glb',
         scale: { min: 3.5, range: 2.0 },
-        probability: 0.008,
+        probability: 0.004,
     },
 };
 

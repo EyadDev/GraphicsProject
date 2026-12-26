@@ -101,12 +101,7 @@ void main() {
     // linear depth of what's behind the water
     float bg_linear_depth = get_linear_depth(uDepthTexture, screenUV, uProjectionMatrixInverse);
     float waterThickness = max(0.0, bg_linear_depth - water_linear_depth);
-
-    if(waterThickness < uFoamDepth){
-        gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);
-        return;
-    }
-
+    
     // Calculating the color of the pixel
     vec3 screenColor = texture(uScreenTexture, screenUV).rgb; // The true color of the pixel behind the water
     float fadeRange = max(0.001, uMaxDepth - uFadeStartDepth); // The range of the fading of the water fog
