@@ -95,7 +95,7 @@ export function CreateTerrain(scene, seed, width, length, Height, row, col){
             .applyMatrix3(normalMatrix)
             .normalize();
 
-        const worldPos = { x: avgX + row, y: avgZ, z: -avgY + col };
+        const worldPos = { x: avgX + row, y: avgZ, z: -avgY + col, normal: faceNormal.clone() };
 
         if (faceNormal.dot(worldUp) <= 0.8) {
             color.set(0x4e5b6a); // mountain

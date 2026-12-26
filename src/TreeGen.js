@@ -4,22 +4,21 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 // Single place to tweak trees, indulge yourself mr eyad
 export const TREE_CONFIG = {
     grass: {
-        path: 'models/tree/pine.glb',
-        scale: { min: 4.5, range: 3.0 },
-        probability: 0.05, 
+        path: 'models/tree/pine_reduced.glb',
+        scale: { min: 6, range: 4.5 },
+        probability: 0.025, 
         roughness: 0.95,
         metalness: 0.0,
-        exclude: ['Rock_1_'],
     },
     sand: {
         path: 'models/tree/palm.glb',
-        scale: { min: 1.0, range: 0.6 },
-        probability: 0.032,
+        scale: { min: 7.0, range: 6.0 },
+        probability: 0.0003,
     },
     snow: {
         path: 'models/tree/snow.glb',
         scale: { min: 3.5, range: 2.0 },
-        probability: 0.016,
+        probability: 0.008,
     },
 };
 
@@ -98,6 +97,9 @@ export async function LoadTreeModels() {
 export function PopulateTreesOnChunk(positionsByBiome) {
     const treeGroup = new THREE.Group();
     const dummy = new THREE.Object3D();
+    const up = new THREE.Vector3(0, 1, 0);
+    const tilt = new THREE.Quaternion();
+    const yaw = new THREE.Quaternion();
 
     for (const [biome, positions] of Object.entries(positionsByBiome)) {
         const variants = treeCache[biome];
@@ -106,7 +108,7 @@ export function PopulateTreesOnChunk(positionsByBiome) {
 
         const buckets = variants.map(() => []);
 
-        for (const { x, y, z } of positions) {
+        for (const { x, y, z, normal } of positions) {
             if (Math.random() >= cfg.probability) continue;
 
             const variantIdx = Math.floor(Math.random() * variants.length);
@@ -114,8 +116,11 @@ export function PopulateTreesOnChunk(positionsByBiome) {
             const heightMult = 0.85 + Math.random() * 0.45;
             const widthMult = 0.9 + Math.random() * 0.25;
 
+            tilt.setFromUnitVectors(up, normal);
+            yaw.setFromAxisAngle(up, Math.random() * Math.PI * 2); 
+
             dummy.position.set(x, y, z);
-            dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+            dummy.quaternion.multiplyQuaternions(tilt, yaw); 
             dummy.scale.set(baseScale * widthMult, baseScale * heightMult, baseScale * widthMult);
             dummy.updateMatrix();
             buckets[variantIdx].push(dummy.matrix.clone());
