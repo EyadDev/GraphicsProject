@@ -8,7 +8,7 @@ let isMuted = false; //tracks mute state for the M toggle
 
 export function InitAudio(
     camera,
-    plane = null, //kept optional so existing InitAudio(camera, plane) calls don't break
+    plane = true, //kept optional so existing InitAudio(camera, plane) calls don't break
     enginePath = 'models/audio/plane.mp3',
     oceanPath = 'models/audio/ocean.mp3'
 ) {
@@ -17,20 +17,23 @@ export function InitAudio(
 
     const audioLoader = new THREE.AudioLoader(); //downloads and decodes audio files
 
-    // 1. non-positional engine sound 
-    engineSound = new THREE.Audio(listener); //regular audio, plays at the same volume everywhere
-    audioLoader.load(
-        enginePath,
-        (buffer) => { //runs once the mp3 finishes loading
-            engineSound.setBuffer(buffer); //attach the decoded audio data
-            engineSound.setLoop(true); //repeat forever
-            engineSound.setVolume(1.0); //full blast
+    // 1. non-positional engine sound
+    if (plane)
+    {
+        engineSound = new THREE.Audio(listener); //regular audio, plays at the same volume everywhere
+        audioLoader.load(
+            enginePath,
+            (buffer) => { //runs once the mp3 finishes loading
+                engineSound.setBuffer(buffer); //attach the decoded audio data
+                engineSound.setLoop(true); //repeat forever
+                engineSound.setVolume(1.0); //full blast
 
-            if (audioUnlocked && !engineSound.isPlaying) engineSound.play(); //start right away if user already clicked/pressed a key
-        },
-        undefined, //skip progress callback
-        (err) => console.error('Engine load error:', err) //log if file path is wrong or fails to load
-    );
+                if (audioUnlocked && !engineSound.isPlaying) engineSound.play(); //start right away if user already clicked/pressed a key
+            },
+            undefined, //skip progress callback
+            (err) => console.error('Engine load error:', err) //log if file path is wrong or fails to load
+        );
+    }
 
     // 2. ocean loop (volume scales with camera altitude in UpdateAudio)
     oceanSound = new THREE.Audio(listener);
@@ -77,7 +80,7 @@ export function UpdateAudio(cameraPos) {
 
     // Loud near water (y <= 10), fades smoothly to silent at y >= 180
     const altitude = Math.max(0, cameraPos.y); //don't let negative y mess up the math
-    const t = THREE.MathUtils.clamp(1 - altitude / 180, 0, 1); //maps height 0..180 to 1..0
+    const t = THREE.MathUtils.clamp(1 - altitude / 600, 0, 1); //maps height 0..180 to 1..0
     oceanSound.setVolume(t * 0.25); //scale ocean volume by that factor
 }
 
