@@ -14,6 +14,9 @@ let yaw = 0;
 const orientation = new THREE.Euler(0, 0, 0, 'YXZ');
 const WorldUp = new THREE.Vector3(0, 1, 0)
 const rotated_offset = new THREE.Vector3();
+let wheelY = 0;
+let acc = 0;
+let thrust = 0;
     
 window.addEventListener('keydown', (e) => {
     switch (e.code) {
@@ -36,6 +39,10 @@ window.addEventListener('keyup', (e) => {
         case 'ShiftLeft': moveState.down = false; break;
     }
 });
+
+window.addEventListener('wheel', (e) => {
+    wheelY = -THREE.MathUtils.clamp(e.deltaY, -1, 1);
+})
 
 export function InitializeControls(camera, renderer){
     const controls = new PointerLockControls(camera, renderer.domElement);
@@ -132,7 +139,13 @@ export function UpdateMovement(obj, camera, controls, delta, camera_offset, visu
 
         obj.rotateOnWorldAxis(WorldUp, -Math.sin(bankAngle) * sideDriftSpeed * delta);
 
-        obj.translateZ(baseSpeed * delta);
+        thrust = THREE.MathUtils.clamp(thrust + wheelY, -100, 100)
+
+        acc += thrust * 0.0001
+
+        console.log(`Acc: ${acc}, Thrust ${thrust}, WheelY ${wheelY}`)
+
+        obj.translateZ(baseSpeed * delta + (baseSpeed * delta * acc));
 
         if (length > 0) {
             obj.rotateX((-forwardInput / length) * rotationAmount * delta);
