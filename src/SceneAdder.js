@@ -97,13 +97,23 @@ export function CreatePointLight(scene, color = 0xffffff, intensity = 1, distanc
     return pointLight;
 }
 
-export function CreateDirectionalLight(scene, color = 0xffffff, intensity = 1, position = new THREE.Vector3(0, 0, 0), target = new THREE.Vector3(0, 0, 0)){
+export function CreateDirectionalLight(scene, color = 0xffffff, intensity = 1, position = new THREE.Vector3(0, 0, 0), target = new THREE.Vector3(0, 0, 0), sizeOfCamera = 1000, cameraFar = 8000, cameraNear = 1){
     const dirLight = new THREE.DirectionalLight(color, intensity);
     dirLight.position.copy(position);
     scene.add(dirLight);
 
     dirLight.target.position.copy(target);
     scene.add(dirLight.target);
+
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(4096, 4096);
+
+    dirLight.shadow.camera.left = -sizeOfCamera;
+    dirLight.shadow.camera.right = sizeOfCamera;
+    dirLight.shadow.camera.top = sizeOfCamera;
+    dirLight.shadow.camera.bottom = -sizeOfCamera;
+    dirLight.shadow.camera.near = cameraNear;
+    dirLight.shadow.camera.far = cameraFar;
 
     return dirLight;
 }
