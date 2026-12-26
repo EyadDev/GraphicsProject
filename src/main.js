@@ -71,7 +71,7 @@ if (ThirdPersonCamera)
 const radius = 16;
 
 const water_mat = CreateWaterMaterial(depthTarget, camera, sun, sunDir);
-const water = CreatePlane(scene, water_mat, radius * 2 * 64, radius * 2 * 64, radius * 2 * 64, radius * 2 * 64, new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0));
+const water = CreatePlane(scene, water_mat, radius * 2 * 64, radius * 2 * 64, radius * 2 * 16, radius * 2 * 16, new THREE.Vector3(0, 0, 0), new THREE.Euler(0, 0, 0));
 water.geometry.rotateX(-Math.PI / 2);
 
 initializeChunkLoader(radius, Date.now());

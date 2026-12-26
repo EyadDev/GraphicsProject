@@ -7,6 +7,7 @@ import fragmentShader from './fragment.glsl?raw';
 export function CreateWaterMaterial(depthTarget, camera, sun, sunDir){
     const material = new THREE.ShaderMaterial({
         side: THREE.DoubleSide,
+        flatShading: true,
         vertexShader: vertexShader,
         fragmentShader: fragmentShader,
         uniforms: {
@@ -27,7 +28,7 @@ export function CreateWaterMaterial(depthTarget, camera, sun, sunDir){
             uSeaSpeed : {value: 2},
             uSeaFreq : {value: 0.04},
 
-            uIterGeometry: {value: 5},
+            uIterGeometry: {value: 3},
             uIterFragment: {value: 3},
             uOctaveM: { value: new THREE.Matrix2(1.6, 1.2, -1.2, 1.6)},
 

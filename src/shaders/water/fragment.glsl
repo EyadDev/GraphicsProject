@@ -93,8 +93,6 @@ vec3 get_normal_detailed(vec3 p, float eps, float time) {
 
 void main() {
     float lod_epsilon = 0.01;
-    vec3 detailed_normal = get_normal_detailed(world_vert, lod_epsilon, uTime);
-    //NORMAL = (uCameraMatrixWorld * vec4(detailed_normal, 0.0)).xyz;
 
     vec2 screenUV = (vClipPosition.xy / vClipPosition.w) * 0.5 + 0.5;
 
@@ -114,7 +112,7 @@ void main() {
     float fadeRange = max(0.001, uMaxDepth - uFadeStartDepth); // The range of the fading of the water fog
     float depthRatio = clamp((waterThickness - uFadeStartDepth)/fadeRange, 0.0, 1.0); // The ratio between the color of the object and the water fog
 
-    vec3 N = gl_FrontFacing ? detailed_normal : -detailed_normal;
+    vec3 N = normalize(cross(dFdx(world_vert), dFdy(world_vert))); // <---- Calculating Normal at triangle center to turn this shader into a low poly flatshaded shader
     vec3 V = normalize(cameraPosition - world_vert);
     vec3 L = normalize(uSunDirection);
     vec3 H = normalize(L + V);
