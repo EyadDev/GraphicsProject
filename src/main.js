@@ -4,13 +4,11 @@ import Stats from 'three/addons/libs/stats.module.js';
 import { CreateWaterMaterial, CreateDepthTexture } from './shaders/water/water.js';
 import { CreateAmbientLight, CreateDirectionalLight, CreateObjectFromGLTF, SetSkyBox, CreatePlane, CreateCuboid, CreateCylinder, CreateSphere} from './SceneAdder.js';
 import { UpdateMovement, InitializeControls, UpdateMovementCamera } from './ControlsManager.js'
-import { InitAudio } from './AudioManager.js';
+import {InitAudio, UpdateAudio} from './AudioManager.js';
 import { initializeChunkLoader, LoadChunks, BuildNextChunk, forceLoad } from './ChunkLoader.js';
 import { CreateClouds, UpdateClouds } from './CloudGen.js';
 import { LoadTreeModels } from './TreeGen.js';
 import { setupStartUI } from './UI.js'
-
-
 
 await LoadTreeModels();
 const scene = InitializeScene();
@@ -19,15 +17,16 @@ const renderer = InitializeRenderer(true, window.innerWidth, window.innerHeight)
 const controls = InitializeControls(camera, renderer);
 const clouds = CreateClouds(scene);
 const clock = new THREE.Clock();
-InitAudio(camera);
 let PlaneCamera = true;
 
 setupStartUI((enableOption) => {
     PlaneCamera = enableOption;
+    console.log(PlaneCamera);
     main()
 })
 
 async function main() {
+    InitAudio(camera, PlaneCamera);
     const stats = new Stats();
     stats.showPanel(0);
     document.body.appendChild(stats.domElement);
@@ -103,6 +102,8 @@ async function main() {
         } else {
             UpdateMovement(plane, camera, controls, delta, camera_offset, plane_mesh);
         }
+
+        UpdateAudio(camera.position)
 
         UpdateClouds(clouds, delta, camera.position);
 
