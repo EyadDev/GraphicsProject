@@ -67,3 +67,9 @@ export function BuildNextChunk(scene){
         chunk_grid[x][z].userData.trees.visible = false;
     }
 }
+
+export function forceLoad(scene){
+    while(queue.length > 0){
+        BuildNextChunk(scene);
+    }
+}

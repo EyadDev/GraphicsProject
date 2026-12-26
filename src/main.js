@@ -6,7 +6,7 @@ import { CreateAmbientLight, CreateDirectionalLight, CreatePointLight, CreateObj
 import { CreateTerrain } from './TerrainGen.js';
 import { UpdateMovement, InitializeControls, UpdateMovementCamera } from './ControlsManager.js'
 import { InitAudio } from './AudioManager.js';
-import { initializeChunkLoader, LoadChunks, BuildNextChunk } from './ChunkLoader.js';
+import { initializeChunkLoader, LoadChunks, BuildNextChunk, forceLoad } from './ChunkLoader.js';
 import { CreateClouds, UpdateClouds } from './CloudGen.js';
 import { LoadTreeModels } from './TreeGen.js';
 
@@ -51,20 +51,16 @@ sun.shadow.camera.far = 2000;
 sun.shadow.bias = -0.0005;
 sun.shadow.normalBias = 0.05;
 
-<<<<<<< HEAD
-CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0));
-CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
-CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
+//CreateCuboid(scene, new THREE.MeshStandardMaterial({ color: 0x0000ff }), 5, 20, 5, new THREE.Vector3(0, -5, 0));
+//CreateCylinder(scene, new THREE.MeshStandardMaterial({ color: 0x00ff00 }), 2.5, 2.5, 20, 32, new THREE.Vector3(10, -2, 15), new THREE.Euler(2, 1, 1));
+//CreateSphere(scene, new THREE.MeshStandardMaterial({ color: 0xff0000 }), 5, 25, 25, new THREE.Vector3(-10, -2, 15));
 
 const plane = new THREE.Group();
 const plane_mesh = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 0, 0), new THREE.Euler(0,0,0), new THREE.Vector3(3, 3, 3));
 scene.add(plane);
 plane.add(plane_mesh)
+plane.position.copy(new THREE.Vector3(0, 200, 0))
 const propeller = plane_mesh.getObjectByName('PropPlane_Propeller');
-=======
-const plane = await CreateObjectFromGLTF(scene, "models/plane/plane.glb", new THREE.Vector3(0, 300, 0), new THREE.Vector3(0,0,0), new THREE.Vector3(3, 3, 3));
-const propeller = plane.getObjectByName('PropPlane_Propeller');
->>>>>>> 251bd108875f27ec9b17c73587d6b274f4729dff
 
 let camera_offset;
 if (ThirdPersonCamera)
@@ -79,6 +75,8 @@ const water = CreatePlane(scene, water_mat, radius * 2 * 64, radius * 2 * 64, ra
 water.geometry.rotateX(-Math.PI / 2);
 
 initializeChunkLoader(radius, Date.now());
+LoadChunks(camera.position.x, camera.position.z);  
+forceLoad(scene);
 
 setInterval(() => {
     LoadChunks(camera.position.x, camera.position.z);  
@@ -156,10 +154,9 @@ function animate() {
     renderer.render(scene, camera);
 
     stats.end()
-    for(let i = 0; i < 2; i++)
-        BuildNextChunk(scene);
+    BuildNextChunk(scene);
 
-    water.position.set(camera.position.x, 0, camera.position.z);
+    water.position.set(Math.floor(camera.position.x / 64) * 64, 0, Math.floor(camera.position.z / 64) * 64);
     water_mat.uniforms.uTime.value += delta;
 }
 
