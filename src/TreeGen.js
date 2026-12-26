@@ -117,6 +117,7 @@ export function PopulateTreesOnChunk(positionsByBiome) {
             const widthMult = 0.9 + Math.random() * 0.25;
 
             tilt.setFromUnitVectors(up, normal);
+            tilt.rotateTowards(new THREE.Quaternion(), Math.max(0, up.angleTo(normal) - THREE.MathUtils.degToRad(20)));
             yaw.setFromAxisAngle(up, Math.random() * Math.PI * 2); 
 
             dummy.position.set(x, y, z);
