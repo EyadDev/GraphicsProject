@@ -76,7 +76,7 @@ async function main() {
         LoadChunks(camera.position.x, camera.position.z);
     }, 1000);
 
-    CreateAmbientLight(scene, 0xffffff, 0.8);
+    CreateAmbientLight(scene, 0xffffff, 3);
 
     SetSkyBox(scene, 'models/skybox/skybox2.hdr', (hdrSunDir) => {
         sunDir.copy(hdrSunDir);
@@ -152,7 +152,7 @@ function InitializeRenderer(antialias = true, width = 1280, height = 720){
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.45;
+    renderer.toneMappingExposure = 0.5;
     document.body.appendChild(renderer.domElement);
     return renderer;
 }
