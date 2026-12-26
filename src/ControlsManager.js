@@ -1,5 +1,6 @@
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js'
 import * as THREE from "three";
+import { realisticControls } from './main.js'
 
 const moveState = { forward: false, backward: false, left: false, right: false, up: false, down: false};
 const moveSpeed = 75;
@@ -68,52 +69,82 @@ export function UpdateMovementCamera(camera, controls, delta) {
 }
 
 export function UpdateMovement(obj, camera, controls, delta, camera_offset, visual_mesh) {
-    if (!controls.isLocked) return;
+    if (!realisticControls)
+    {
+        if (!controls.isLocked) return;
 
-    const rotationAmount = THREE.MathUtils.degToRad(60);
+        const rotationAmount = THREE.MathUtils.degToRad(60);
 
-    const forwardInput = Number(moveState.forward) - Number(moveState.backward);
-    const rightInput = Number(moveState.right) - Number(moveState.left);
-    const upInput = Number(moveState.up) - Number(moveState.down);
+        const forwardInput = Number(moveState.forward) - Number(moveState.backward);
+        const rightInput = Number(moveState.right) - Number(moveState.left);
+        const upInput = Number(moveState.up) - Number(moveState.down);
 
-    const length = Math.hypot(forwardInput, rightInput, upInput);
+        const length = Math.hypot(forwardInput, rightInput, upInput);
 
-    if (length > 0) {
-        pitch = THREE.MathUtils.clamp(pitch + (-forwardInput / length) * rotationAmount * delta, -Math.PI / 4, Math.PI / 4);
+        if (length > 0) {
+            pitch = THREE.MathUtils.clamp(pitch + (-forwardInput / length) * rotationAmount * delta, -Math.PI / 4, Math.PI / 4);
 
-        bankAngle = THREE.MathUtils.clamp(bankAngle + (rightInput / length) * rotationAmount * delta, -Math.PI / 2, Math.PI / 2);
+            bankAngle = THREE.MathUtils.clamp(bankAngle + (rightInput / length) * rotationAmount * delta, -Math.PI / 2, Math.PI / 2);
+        }
+
+        if(Math.abs(rightInput) < 1e-6){
+            const step = 1 * delta;
+            if (Math.abs(bankAngle) <= step)
+                bankAngle = 0;
+            else
+                bankAngle -= Math.sign(bankAngle) * step;
+        }
+
+        if(Math.abs(forwardInput) < 1e-6){
+            const step = 1 * delta;
+            if (Math.abs(pitch) <= step)
+                pitch = 0;
+            else
+                pitch -= Math.sign(pitch) * step;
+        }
+
+        yaw -= Math.sin(bankAngle) * sideDriftSpeed * delta;
+
+        orientation.set(pitch, yaw, 0);
+        obj.quaternion.setFromEuler(orientation);
+        visual_mesh.rotation.set(0, 0, bankAngle);
+
+        let speed = baseSpeed;
+
+        if (length > 0) {
+            speed += THREE.MathUtils.clamp((-upInput / length) * moveSpeed, minSpeedMod, maxSpeedMod);
+        }
+
+        obj.translateZ(speed * delta);
+
+        rotated_offset.copy(camera_offset).applyQuaternion(camera.quaternion);
+        camera.position.copy(obj.position).add(rotated_offset);
+    } else {
+        if (!controls.isLocked) return;
+
+        const rotationAmount = THREE.MathUtils.degToRad(45);
+
+        const forwardInput = Number(moveState.forward) - Number(moveState.backward);
+        const rightInput = Number(moveState.right) - Number(moveState.left);
+        const upInput = Number(moveState.up) - Number(moveState.down);
+
+        const length = Math.hypot(forwardInput, rightInput, upInput);
+
+        obj.rotateOnWorldAxis(WorldUp, -Math.sin(bankAngle) * sideDriftSpeed * delta);
+
+        obj.translateZ(baseSpeed * delta);
+
+        if (length > 0) {
+            obj.rotateX((-forwardInput / length) * rotationAmount * delta);
+
+            bankAngle = THREE.MathUtils.clamp(bankAngle + (rightInput / length) * rotationAmount * delta, -Math.PI / 2, Math.PI / 2);
+            obj.rotateZ((rightInput / length) * rotationAmount * delta);
+
+            const clampedSpeed = THREE.MathUtils.clamp((-upInput / length) * moveSpeed, minSpeedMod, maxSpeedMod);
+            obj.translateZ(clampedSpeed * delta);
+        }
+
+        rotated_offset.copy(camera_offset).applyQuaternion(camera.quaternion);
+        camera.position.copy(obj.position).add(rotated_offset);
     }
-
-    if(Math.abs(rightInput) < 1e-6){
-        const step = 1 * delta;
-        if (Math.abs(bankAngle) <= step) 
-            bankAngle = 0;
-        else
-            bankAngle -= Math.sign(bankAngle) * step;
-    }
-
-    if(Math.abs(forwardInput) < 1e-6){
-        const step = 1 * delta;
-        if (Math.abs(pitch) <= step) 
-            pitch = 0;
-        else
-            pitch -= Math.sign(pitch) * step;
-    }
-
-    yaw -= Math.sin(bankAngle) * sideDriftSpeed * delta;
-
-    orientation.set(pitch, yaw, 0);
-    obj.quaternion.setFromEuler(orientation);
-    visual_mesh.rotation.set(0, 0, bankAngle);
-
-    let speed = baseSpeed;
-
-    if (length > 0) {
-        speed += THREE.MathUtils.clamp((-upInput / length) * moveSpeed, minSpeedMod, maxSpeedMod);
-    }
-
-    obj.translateZ(speed * delta);
-
-    rotated_offset.copy(camera_offset).applyQuaternion(camera.quaternion);
-    camera.position.copy(obj.position).add(rotated_offset);
 }

@@ -18,9 +18,11 @@ const controls = InitializeControls(camera, renderer);
 const clouds = CreateClouds(scene);
 const clock = new THREE.Clock();
 let PlaneCamera = true;
+export let realisticControls = false;
 
-setupStartUI((enableOption) => {
-    PlaneCamera = enableOption;
+setupStartUI((enableOption1, enableOption2) => {
+    PlaneCamera = enableOption1;
+    realisticControls = enableOption2;
     console.log(PlaneCamera);
     main()
 })

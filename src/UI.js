@@ -1,11 +1,13 @@
 const overlay = document.getElementById('setup-overlay');
-const checkbox = document.getElementById('planeCameraToggle');
+const checkbox1 = document.getElementById('planeCameraToggle');
 const startBtn = document.getElementById('startBtn');
+const checkbox2 = document.getElementById('realisticControlsToggle');
 
 export function setupStartUI(onStart) {
     startBtn.addEventListener('click', () => {
-        const usePlaneCamera = checkbox.checked;
+        const usePlaneCamera = checkbox1.checked;
+        const useRealisticControls = checkbox2.checked;
         overlay.remove();
-        onStart(usePlaneCamera);
+        onStart(usePlaneCamera, useRealisticControls);
     });
 }
